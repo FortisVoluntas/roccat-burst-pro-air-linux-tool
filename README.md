@@ -77,8 +77,9 @@ into `Exec=`, in quotes if it contains spaces.
 
 ## Battery icon in the panel
 
-`bpa_tray.py` puts a mouse next to the clock. Its colour carries the charge in
-steps of 25 percent, green, yellow, orange, red, and hovering over it shows the
+`bpa_tray.py` puts a mouse next to the clock, filled from the bottom up to the
+charge and see-through above it. Its colour gives the range: green from 50
+percent, orange from 21 to 49, red at 20 and below. Hovering over it shows the
 exact percentage and the cell voltage. It looks once a minute, the first time a
 minute after login so the mouse is certainly enumerated by then.
 

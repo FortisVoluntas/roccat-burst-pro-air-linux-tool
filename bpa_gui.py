@@ -33,11 +33,10 @@ GRUEN = "#82ab7c"
 NEUTRAL = "#8e959f"
 ROT = "#8c2b23"
 
-# Vier Stufen zu 25 Prozent fuer den Ladestand. Gelb und Orange sind eigens
-# entsaettigt, damit neben Gruen und Rot keine Ampel entsteht.
-GELB = "#b3a45c"
+# Drei Stufen fuer den Ladestand. Orange ist eigens entsaettigt, damit neben
+# Gruen und Rot keine Ampel entsteht.
 ORANGE = "#b07a45"
-AKKUSTUFEN = ((75, GRUEN), (50, GELB), (25, ORANGE), (0, ROT))
+AKKUSTUFEN = ((50, GRUEN), (21, ORANGE), (0, ROT))
 AKKU_TAKT = 60_000
 
 SANS = ["Inter", "Noto Sans", "DejaVu Sans", "Segoe UI", "Roboto", "Arial", "sans-serif"]

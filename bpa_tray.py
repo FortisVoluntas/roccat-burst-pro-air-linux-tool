@@ -14,7 +14,7 @@ import json
 import os
 import sys
 
-from PyQt6.QtCore import QProcess, Qt, QTimer
+from PyQt6.QtCore import QProcess, QRectF, Qt, QTimer
 from PyQt6.QtGui import QAction, QColor, QIcon, QPainter, QPen, QPixmap
 from PyQt6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
@@ -25,6 +25,8 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 AUFSCHUB = 60_000
 ABFRAGE = 60_000
 KANTE = 64
+# Oberste und unterste Zeile der gezeichneten Maus samt Rand.
+OBEN, UNTEN = 2.5, 61.5
 
 TEXTE = {
     "de": {
@@ -58,18 +60,14 @@ def sprache():
     return gewaehlt if gewaehlt in TEXTE else "de"
 
 
-def symbol(farbe):
-    """Zeichnet die Maus von oben, durchgefaerbt in der Farbe des Ladestands.
-
-    Der Koerper traegt die Farbe als Flaeche, Rad und Tastentrennung sind dunkel
-    hineingeschnitten. Ein blosser Umriss war in Leistengroesse zu duenn, um die
-    Farbe noch zu erkennen.
-    """
+def maus(ton):
+    """Die Maus von oben. Der Koerper traegt die Farbe als Flaeche, Rad und
+    Tastentrennung sind dunkel hineingeschnitten. Ein blosser Umriss war in
+    Leistengroesse zu duenn, um die Farbe noch zu erkennen."""
     bild = QPixmap(KANTE, KANTE)
     bild.fill(Qt.GlobalColor.transparent)
     maler = QPainter(bild)
     maler.setRenderHint(QPainter.RenderHint.Antialiasing)
-    ton = QColor(farbe)
     dunkel = QColor(GRUND)
     maler.setPen(QPen(ton.darker(135), 3))
     maler.setBrush(ton)
@@ -79,6 +77,20 @@ def symbol(farbe):
     maler.setPen(Qt.PenStyle.NoPen)
     maler.setBrush(dunkel)
     maler.drawRoundedRect(29, 13, 7, 15, 3, 3)
+    maler.end()
+    return bild
+
+
+def symbol(prozent):
+    """In der Farbe des Ladestands: bis zu ihm deckend, darueber durchscheinend."""
+    farbe = QColor(akkufarbe(prozent))
+    leer = QColor(farbe)
+    leer.setAlphaF(0.55)
+    bild = maus(leer)
+    oben = OBEN + (UNTEN - OBEN) * (100 - prozent) / 100
+    maler = QPainter(bild)
+    maler.setClipRect(QRectF(0, oben, KANTE, KANTE - oben))
+    maler.drawPixmap(0, 0, maus(farbe))
     maler.end()
     return QIcon(bild)
 
@@ -119,7 +131,7 @@ class Anzeige(QSystemTrayIcon):
         except (OSError, RuntimeError):
             return
         _pfad, modus = gefunden
-        self.setIcon(symbol(akkufarbe(prozent)))
+        self.setIcon(symbol(prozent))
         self.setToolTip(f"{self.texte['stand'].format(prozent=prozent)}\n"
                         f"{self.texte['zeile2'].format(modus=self.texte[modus], mv=millivolt)}")
         self.show()

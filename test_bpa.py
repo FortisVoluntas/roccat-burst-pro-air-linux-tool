@@ -104,13 +104,13 @@ def test_zonen_ueberlappen_nicht(fenster):
 
 
 @pytest.mark.parametrize("prozent, farbe", [
-    (100, "gruen"), (75, "gruen"), (74, "gelb"), (50, "gelb"),
-    (49, "orange"), (25, "orange"), (24, "rot"), (0, "rot"),
+    (100, "gruen"), (50, "gruen"), (49, "orange"), (21, "orange"),
+    (20, "rot"), (0, "rot"),
 ])
-def test_akkufarbe_springt_bei_25_prozent(prozent, farbe):
+def test_akkufarbe_springt_bei_50_und_20_prozent(prozent, farbe):
     import bpa_gui
-    erwartet = {"gruen": bpa_gui.GRUEN, "gelb": bpa_gui.GELB,
-                "orange": bpa_gui.ORANGE, "rot": bpa_gui.ROT}[farbe]
+    erwartet = {"gruen": bpa_gui.GRUEN, "orange": bpa_gui.ORANGE,
+                "rot": bpa_gui.ROT}[farbe]
     assert bpa_gui.akkufarbe(prozent) == erwartet
 
 
